@@ -32,18 +32,10 @@
   #mute .off{display:none} #mute.muted .on{display:none} #mute.muted .off{display:block}
 
   /* פתיחה */
-  .demo{display:flex;align-items:center;justify-content:center;gap:10px;direction:rtl;min-height:150px;margin:6px 0}
-  .demo .tile{width:104px;height:104px;outline:2px dashed var(--text);outline-offset:5px;background:#101010;overflow:hidden;margin:0 6px;animation:dIn .6s both}
-  .demo .tile img{width:100%;height:100%;object-fit:cover;display:block}
-  .demo .cutd{position:relative;font:800 46px 'Heebo',sans-serif;padding:8px 12px;animation:dIn .6s 1.1s both}
-  .demo .cutd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .demo .cutd line{stroke:var(--pink);stroke-width:4;stroke-linecap:round;stroke-dasharray:9 6;vector-effect:non-scaling-stroke;stroke-dashoffset:120;animation:dDraw .5s 1.7s both}
-  .demo .eqd{font:800 46px 'Heebo',sans-serif;display:flex;gap:6px;align-items:center;animation:dIn .6s 2.6s both}
-  .demo .eqd i{font-style:normal;color:var(--grey)} .demo .eqd b{color:var(--lime);display:inline-block;animation:dSwap 1s 3.3s both}
-  @keyframes dIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  @keyframes dDraw{to{stroke-dashoffset:0}}
-  @keyframes dSwap{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
-  .reduce .demo *{animation:none !important} .reduce .demo .cutd line{stroke-dashoffset:0}
+  .hero{display:flex;justify-content:center;margin:4px 0}
+  .hero img{width:min(78vw,300px);height:auto;aspect-ratio:1/1;display:block;animation:bob 3.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+  .reduce .hero img{animation:none}
 
   /* ספירה */
   #sc{align-items:center;justify-content:center;text-align:center}
@@ -61,17 +53,21 @@
   .qlabel{font-weight:800;font-size:22px;color:var(--lime)}
 
   /* החידה */
-  .riddle{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 8px;direction:rtl;padding:12px 0 6px;min-height:130px}
-  .patch{width:84px;height:84px;flex:none;background:#101010;outline:2px dashed var(--text);outline-offset:5px;margin:0 4px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:46px}
-  .riddle.solo .patch{width:176px;height:176px;margin:0 6px}
+  .riddle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:10px 0 6px;min-height:130px}
+  .rline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 6px;direction:rtl}
+  .patch{width:116px;height:116px;flex:none;background:#101010;outline:2px dashed var(--text);outline-offset:5px;margin:0 4px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:46px}
+  .riddle.solo .patch{width:156px;height:156px;margin:0 6px}
   .patch img{width:100%;height:100%;object-fit:cover;display:block}
-  .sign{font-weight:800;font-size:46px;line-height:1;flex:none;display:flex;align-items:center;gap:6px}
-  .plus{color:var(--grey);font-size:40px}
-  .cut{position:relative;padding:8px 12px;font-size:46px}
+  .sign{font-weight:800;font-size:38px;line-height:1;flex:none;display:flex;align-items:center;gap:6px}
+  .plus{color:var(--grey);font-size:34px}
+  .cut{position:relative;padding:8px 12px;font-size:38px}
+  .cut.sm{font-size:34px;padding:6px 8px}
   .cut svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .cut line{stroke:var(--pink);stroke-width:4;stroke-linecap:round;stroke-dasharray:9 6;vector-effect:non-scaling-stroke}
   .eq i{font-style:normal;color:var(--grey)} .eq b{color:var(--lime)}
+  .sign.add{border:2px dashed var(--lime);padding:6px 12px;margin-inline-start:18px}
   .sign.add b{color:var(--lime)}
+  .sign.add .plus{font-size:30px}
 
   /* תגובה ותשובה */
   .fbbox{border:2px solid var(--pink);padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-radius:10px}
@@ -151,11 +147,7 @@
   <section class="screen on" id="s0">
     <div class="spacer"></div>
     <h1>איזו מדינה מסתתרת כאן?</h1>
-    <div class="demo" id="demo" aria-hidden="true">
-      <div class="tile"><img src="img/cookie-1.jpg" alt="" onerror="this.onerror=null;this.src='cookie-1.jpg'"></div>
-      <div class="cutd">אב<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="4" y1="8" x2="96" y2="92"/><line x1="96" y1="8" x2="4" y2="92"/></svg></div>
-      <div class="eqd"><span>ת</span><i>=</i><b>ד</b></div>
-    </div>
+    <div class="hero"><img src="img/hero-1.jpg" alt="קלפי עם חלק פאזל, גלובוס ופטיש" onerror="this.onerror=null;this.src='hero-1.jpg'"></div>
     <p>ציורים, אותיות וקצת מחשבה מחוץ לקופסה.</p>
     <p class="grey">7 חידות. כמה תצליחו לפצח?</p>
     <div class="spacer"></div>
@@ -197,7 +189,7 @@
     <div class="revflag" id="flag"></div>
     <div class="country" id="country"></div>
     <div class="audiobox"><button class="play" id="playBtn" aria-label="השמעה חוזרת"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button><span id="clipText"></span></div>
-    <div class="votebox"><small>ההצבעה ב־29.11.1947</small><div class="stamp" id="stamp"></div></div>
+    <div class="votebox"><div class="stamp" id="stamp"></div></div>
     <div class="spacer"></div>
     <button class="btn" id="next">הבאה</button>
   </section>
@@ -219,8 +211,13 @@
       <small id="boardNote"></small>
     </div>
 
-    <div class="factcard"><b>הידעת?</b><p>ההצבעה תוכננה ליום רביעי, 26 בנובמבר 1947, אבל נדחתה בשלושה ימים. באמצע חל חג ההודיה האמריקאי, והימים האלה שימשו לשכנוע של מדינות שעדיין היססו. הדחייה הייתה חשובה: ההחלטה עברה בסוף בשני קולות מעל שני שלישים מהמצביעים.</p>
-    <p class="cap" style="font-size:14px;color:var(--grey)">מקורות חלוקים בשאלה מי יזם את הדחייה.</p></div>
+    <div class="factcard"><b>הידעת?</b><p>ההצבעה תוכננה ליום רביעי, 26 בנובמבר 1947, אבל נדחתה בשלושה ימים. באמצע חל חג ההודיה האמריקאי, והימים האלה שימשו לשכנוע של מדינות שעדיין היססו. הדחייה הייתה חשובה: ההחלטה עברה בסוף בשני קולות מעל שני שלישים מהמצביעים.</p></div>
+    <button class="btn" id="toUN">להקלטה של האו״ם</button>
+  </section>
+
+  <!-- 4. האו״ם והסיכום -->
+  <section class="screen" id="s4">
+    <h1>הדקה האחרונה</h1>
     <div class="lastmin">
       <b>הדקה האחרונה של ההצבעה, מההקלטה של האו״ם</b>
       <audio id="lastAudio" controls preload="none" src="audio/final.mp3" onerror="if(this.src.indexOf('/audio/')>-1){this.src='final.mp3'}"></audio>
@@ -228,6 +225,18 @@
     </div>
     <div class="tally"><span><i class="t up"></i>33 בעד</span><span><i class="t down"></i>13 נגד</span><span><i class="t dot"></i>10 נמנעו</span><span class="g">תאילנד נעדרה</span></div>
     <p class="credit">Recording: UN Audiovisual Library, 128th plenary meeting of the General Assembly, 29 Nov 1947</p>
+  
+    <div class="spacer"></div>
+    <button class="btn" id="finishBtn">סיום</button>
+  </section>
+
+  <!-- 5. תודה -->
+  <section class="screen" id="s5">
+    <div class="spacer"></div>
+    <h1>תודה ששיחקתם</h1>
+    <p class="grey">הרימו מבט למסך הכיתה.</p>
+    <div class="spacer"></div>
+    <button class="btn second" id="again">לשחק שוב</button>
   </section>
 
   <!-- לוח מהירים להקרנה -->
@@ -245,7 +254,7 @@ const LB_URL = '';
 /* ============ נתונים ============ */
 const patch = (word, img, ph) => ({ t: 'patch', word, img, ph });
 const eq = (a, b) => ({ t: 'eq', a, b });
-const cut = s => ({ t: 'cut', s });
+const cut = (s, sm) => ({ t: 'cut', s, sm: !!sm });
 const plus = { t: 'plus' };
 const add = s => ({ t: 'add', s });
 
@@ -262,27 +271,28 @@ const VOTE = {
 
 const RIDDLES = [
   { country: 'דנמרק', vote: 'for', flag: 'denmark',
-    els: [patch('דן', 'face-dan.jpg', '🙂'), eq('ן', 'נ'), plus, patch('מרק', 'denmark-4.jpg', '🍲')],
-    hints: ['התחילו מהשם שבתמונה. איזו אות צריך להחליף בו?', 'בשם דן, החליפו את ן ב־נ. עכשיו חברו לציור השני.'],
-    replay: ['דן', 'מחליפים ן ב־נ', 'מקבלים דנ', 'מחברים דנ + מרק', 'מקבלים דנמרק'] },
+    els: [patch('דן', 'face-dan.jpg', '🙂'), plus, patch('מרק', 'denmark-4.jpg', '🍲')],
+    hints: ['כל ציור הוא מילה אחת. מה יוצא כשמחברים אותן?', 'דן ועוד מרק. איך זה נשמע ביחד?'],
+    replay: ['דן', 'מרק', 'מחברים דן + מרק', 'מקבלים דנמרק'] },
   { country: 'סוריה', vote: 'against', flag: 'syria',
     els: [patch('עמרי', 'face-omri.jpg', '🙂'), eq('עמ', 'סו'), add('ה')],
     hints: ['התחילו מהשם שבתמונה. אילו אותיות מוחלפות בו, ומה מוסיפים בסוף?', 'בשם עמרי, החליפו את עמ ב־סו. אחר כך הוסיפו ה.'],
     replay: ['עמרי', 'מחליפים עמ ב־סו', 'מקבלים סורי', 'מוסיפים ה', 'מקבלים סוריה'] },
   { country: 'ברזיל', vote: 'for', flag: 'brazil',
-    els: [patch('ברז', 'brazil-3.jpg', '🚰'), plus, patch('גילה', 'brazil-gila.jpg', '🙂'), cut('גה')],
+    els: [patch('ברז', 'brazil-3.jpg', '🚰'), plus, cut('ג', true), patch('גילה', 'brazil-gila.jpg', '🙂'), cut('ה', true)],
     hints: ['כל ציור הוא מילה אחת. מה קורה לשם שבציור השני, ואילו אותיות נמחקות ממנו?', 'בשם גילה, מוחקים את ג ואת ה. מה נשאר? חברו אותו אל הברז.'],
     replay: ['ברז', 'גילה', 'מוחקים ג ו־ה', 'מקבלים יל', 'מחברים ברז + יל', 'מקבלים ברזיל'] },
   { country: 'פרגוואי', vote: 'for', flag: 'paraguay', alts: ['פרגואי'],
-    els: [patch('פרג', 'paraguay-1.jpg', '🌺'), plus, patch('ינאי', 'face-yanai.jpg', '🙂'), eq('ינ', 'וו')],
-    hints: ['התחילו משני השמות שבציורים. באיזה שם צריך להחליף אותיות לפני החיבור?', 'בשם ינאי, החליפו את ינ ב־וו. עכשיו חברו אותו אל הפרג.'],
+    els: [patch('פרג', 'paraguay-2.jpg', '🌺'), plus, patch('ינאי', 'face-yanai.jpg', '🙂'), eq('ינ', 'וו')],
+    near: [{ test: n => n.startsWith('פרח'), msg: 'זה לא סתם פרח. תסתכלו על תרמיל הזרעים: איך קוראים לפרח הזה?' }],
+    hints: ['זה לא סתם פרח. מהזרעים בתרמיל מכינים מילוי לעוגות. איך קוראים לפרח?', 'הפרח הוא פרג. בשם ינאי, החליפו את ינ ב־וו, ואז חברו.'],
     replay: ['פרג', 'ינאי', 'מחליפים ינ ב־וו', 'מקבלים וואי', 'מחברים פרג + וואי', 'מקבלים פרגוואי'] },
-  { country: 'אתיופיה', vote: 'abstain', flag: 'ethiopia',
-    els: [patch('איתי', 'face-itay.jpg', '🙂'), eq('אית', 'את'), add('ו'), plus, patch('פיה', 'ethiopia-1.jpg', '🧚')],
-    hints: ['יש כאן כמה פעולות על השם שבציור הראשון, ואחריהן חיבור לציור השני. איזה בלוק אותיות מוחלף?', 'בשם איתי, החליפו את אית ב־את, הוסיפו ו, ואז חברו לפיה.'],
-    replay: ['איתי', 'מחליפים אית ב־את', 'מקבלים אתי', 'מוסיפים ו', 'מחברים עם פיה', 'מקבלים אתיופיה'] },
+  { country: 'איראן', vote: 'against', flag: 'iran',
+    els: [patch('איתי', 'face-itay.jpg', '🙂'), eq('תי', 'ראן')],
+    hints: ['התחילו מהשם שבתמונה. איזה בלוק אותיות בסוף השם מוחלף?', 'בשם איתי, החליפו את תי ב־ראן.'],
+    replay: ['איתי', 'מחליפים תי ב־ראן', 'מקבלים איראן'] },
   { country: 'נורווגיה', vote: 'for', flag: 'norway', alts: ['נורווגייה'],
-    els: [patch('נוהר', 'face-nohar.jpg', '🙂'), eq('הר', 'רוו'), plus, patch('עוגיה', 'cookie-1.jpg', '🍪'), cut('עו')],
+    els: [patch('נוהר', 'face-nohar.jpg', '🙂'), eq('הר', 'רוו'), plus, cut('עו', true), patch('עוגיה', 'cookie-1.jpg', '🍪')],
     hints: ['התחילו מהשם שבציור הראשון. איזה בלוק אותיות מוחלף? ומה נשאר מהעוגיה אחרי המחיקה?', 'בשם נוהר, החליפו את הר ב־רוו. מהעוגיה מוחקים עו. חברו את שני החלקים.'],
     replay: ['נוהר', 'מחליפים הר ב־רוו', 'מקבלים נורוו', 'עוגיה', 'מוחקים עו', 'מקבלים גיה', 'מחברים נורוו + גיה', 'מקבלים נורווגיה'] },
   { country: 'יוון', vote: 'against', flag: 'greece', clip: 'greece',
@@ -292,18 +302,19 @@ const RIDDLES = [
 ];
 const N = RIDDLES.length;
 const TOTAL_VOTING = 56; // 33 + 13 + 10 (תאילנד נעדרה)
-const FR = { denmark: '37/28', norway: '22/16', paraguay: '5/3', brazil: '10/7', ethiopia: '2/1', syria: '3/2', greece: '3/2' };
+const FR = { denmark: '37/28', norway: '22/16', paraguay: '5/3', brazil: '10/7', iran: '3/1', syria: '3/2', greece: '3/2' };
 const CLIPS = {
-  for:     { files: ['yes1', 'yes2'], he: 'כך נשמעה תשובת Yes בהצבעה האמיתית (נציג של מדינה אחרת)' },
-  against: { files: ['no1', 'no2'],   he: 'כך נשמעה תשובת No בהצבעה האמיתית (נציג של מדינה אחרת)' },
-  abstain: { files: ['abs1', 'abs2'], he: 'כך נשמעה תשובת Abstention בהצבעה האמיתית (נציג של מדינה אחרת)' }
+  for:     { files: ['yes1', 'yes2'], he: 'מההקלטה האמיתית: Yes' },
+  against: { files: ['no1', 'no2'],   he: 'מההקלטה האמיתית: No' },
+  abstain: { files: ['abs1', 'abs2'], he: 'מההקלטה האמיתית: Abstention' }
 };
 
 /* ============ עזרים ============ */
 const $ = id => document.getElementById(id);
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduce) document.documentElement.classList.add('reduce');
-const norm = s => s.replace(/[\s׳'’"״\-־.]/g, '').normalize('NFC');
+const FINAL = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+const norm = s => s.replace(/[\s׳'’"״\-־.]/g, '').replace(/[ךםןףץ]/g, c => FINAL[c]).normalize('NFC');
 const accepts = (r, s) => { const n = norm(s); return n === norm(r.country) || (r.alts || []).some(a => norm(a) === n); };
 
 /* טיימרים מושהים: מתבטלים בכל מעבר מסך, כדי שדבר מהחידה הקודמת לא ירוץ אחר כך */
@@ -370,7 +381,7 @@ function signEl(e){
   if (e.t === 'plus') { d.classList.add('plus'); d.textContent = '+'; }
   if (e.t === 'add')  { d.classList.add('add'); d.innerHTML = `<span class="plus">+</span><b>${e.s}</b>`; }
   if (e.t === 'eq')   { d.classList.add('eq'); d.innerHTML = `<span>${e.a}</span><i>=</i><b>${e.b}</b>`; }
-  if (e.t === 'cut')  { d.classList.add('cut'); d.innerHTML = `${e.s}<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="4" y1="8" x2="96" y2="92"/><line x1="96" y1="8" x2="4" y2="92"/></svg>`; }
+  if (e.t === 'cut')  { d.classList.add('cut'); if (e.sm) d.classList.add('sm'); d.innerHTML = `${e.s}<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="4" y1="8" x2="96" y2="92"/><line x1="96" y1="8" x2="4" y2="92"/></svg>`; }
   return d;
 }
 
@@ -380,7 +391,11 @@ function loadRiddle(){
   $('qlabel').textContent = `חידה ${cur + 1} מתוך ${N}`;
   const box = $('riddle'); box.innerHTML = '';
   box.classList.toggle('solo', r.els.filter(e => e.t === 'patch').length === 1);
-  r.els.forEach(e => box.appendChild(e.t === 'patch' ? patchEl(e) : signEl(e)));
+  let line = document.createElement('div'); line.className = 'rline'; box.appendChild(line);
+  r.els.forEach(e => {
+    if (e.t === 'plus') { line = document.createElement('div'); line.className = 'rline'; box.appendChild(line); }
+    line.appendChild(e.t === 'patch' ? patchEl(e) : signEl(e));
+  });
   wrongSet = new Set(); lastSubmitted = ''; hintsShown = 0;
   $('ans').value = ''; $('ans').classList.remove('err', 'shake');
   $('fb').innerHTML = ''; $('hints').innerHTML = '';
@@ -408,7 +423,8 @@ function onWrong(typed){
   if (n !== lastSubmitted) { wrongSet.add(n); lastSubmitted = n; }   /* אותה תשובה שוב לא נספרת */
   const f = $('ans');
   f.classList.add('err'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
-  let html = `<div class="fbbox"><div class="t">${WARN}<div><b>עוד לא פיצחנו.</b>אפשר לתקן את התשובה ולנסות שוב.</div></div>`;
+  const near = (RIDDLES[cur].near || []).find(x => x.test(n));
+  let html = `<div class="fbbox"><div class="t">${WARN}<div><b>עוד לא פיצחנו.</b>${near ? near.msg : 'אפשר לתקן את התשובה ולנסות שוב.'}</div></div>`;
   if (wrongSet.size >= 2) {
     html += `<div class="dir"><b>רוצים כיוון?</b>בדקו שוב מה סימני ההחלפה והמחיקה עושים למילים.</div>`;
   }
@@ -470,7 +486,7 @@ function goReveal(){
   const v = VOTE[r.vote];
   $('stamp').className = 'stamp v-' + r.vote;
   $('stamp').innerHTML = `<span class="sym">${v.sym}</span><span>${v.big}</span>`;
-  const clip = r.clip ? { files: [r.clip], he: 'הקריאה לנציג יוון והתשובה שלו, מההצבעה האמיתית' } : CLIPS[r.vote];
+  const clip = r.clip ? { files: [r.clip], he: 'מההקלטה האמיתית: הקריאה ליוון' } : CLIPS[r.vote];
   const name = clip.files[Math.floor(Math.random() * clip.files.length)];
   $('clipText').textContent = clip.he;
   $('playBtn').onclick = () => playClip(name);
@@ -553,6 +569,9 @@ $('hintBtn').onclick = revealHint;
 $('cont').onclick = goReveal;
 $('next').onclick = () => { if (cur === N - 1) end(); else { cur++; show('s1'); loadRiddle(); setTimeout(() => $('ans').focus(), 60); } };
 $('finish').onclick = end;
+$('toUN').onclick = () => { show('s4'); };
+$('finishBtn').onclick = () => { stopAudio(); show('s5'); };
+$('again').onclick = () => location.reload();
 
 /* מצב הקרנה: ?board=1 */
 if (new URLSearchParams(location.search).get('board') === '1') {
