@@ -4,301 +4,444 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0A">
-<title>חידות ציורים</title>
+<title>איזו מדינה מסתתרת כאן?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0A0A0A;--card:#161616;--line:#333;--lime:#8AB21A;--pink:#FF77BC;--text:#F2F2F0;--grey:#9A9A98}
+  :root{--bg:#0A0A0A;--card:#161616;--line:#333;--lime:#8AB21A;--pink:#FF77BC;--text:#F2F2F0;--grey:#9A9A98;--up:#4CAF50;--down:#E5484D}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Heebo',system-ui,sans-serif;min-height:100%}
   body{display:flex;justify-content:center}
-  #app{width:100%;max-width:480px;min-height:100svh;padding:16px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;position:relative}
+  #app{width:100%;max-width:480px;min-height:100svh;padding:62px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;position:relative}
   .screen{display:none;flex-direction:column;gap:14px;flex:1}
   .screen.on{display:flex}
-  h1{font-weight:800;font-size:32px;margin:0;line-height:1.1}
+  h1{font-weight:800;font-size:34px;margin:0;line-height:1.15}
   p{margin:0;font-size:19px;line-height:1.45}
   .grey{color:var(--grey)}
-  .btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font:800 21px 'Heebo',sans-serif;background:var(--lime);color:#0A0A0A;width:100%;min-height:56px}
-  .btn[disabled]{background:#2a2a2a;color:#6c6c6c}
-  .btn.ghost{background:transparent;border:2px solid var(--grey);color:var(--text)}
-  .link{appearance:none;background:none;border:0;color:var(--grey);font:400 16px 'Heebo',sans-serif;text-decoration:underline;padding:10px;align-self:center}
+  .btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font:800 21px 'Heebo',sans-serif;background:var(--lime);color:#0A0A0A;width:100%;min-height:56px;cursor:pointer}
+  .btn[disabled]{background:#2a2a2a;color:#6c6c6c;cursor:default}
+  .btn.second{background:transparent;border:2px solid var(--grey);color:var(--text);font-size:18px;min-height:48px;padding:10px 14px}
+  .btn.second[disabled]{border-color:#333;color:#555}
+  .link{appearance:none;background:none;border:0;color:var(--grey);font:400 16px 'Heebo',sans-serif;text-decoration:underline;padding:10px;align-self:center;cursor:pointer}
   .spacer{flex:1}
+  :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+
+  /* השתקה */
+  #mute{position:fixed;top:10px;left:10px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:rgba(10,10,10,.85);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+  #mute svg{width:24px;height:24px;fill:var(--text)}
+  #mute .off{display:none} #mute.muted .on{display:none} #mute.muted .off{display:block}
+
+  /* פתיחה */
+  .demo{display:flex;align-items:center;justify-content:center;gap:10px;direction:rtl;min-height:150px;margin:6px 0}
+  .demo .tile{width:104px;height:104px;outline:2px dashed var(--text);outline-offset:5px;background:#101010;overflow:hidden;margin:0 6px;animation:dIn .6s both}
+  .demo .tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .demo .cutd{position:relative;font:800 46px 'Heebo',sans-serif;padding:8px 12px;animation:dIn .6s 1.1s both}
+  .demo .cutd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .demo .cutd line{stroke:var(--pink);stroke-width:4;stroke-linecap:round;stroke-dasharray:9 6;vector-effect:non-scaling-stroke;stroke-dashoffset:120;animation:dDraw .5s 1.7s both}
+  .demo .eqd{font:800 46px 'Heebo',sans-serif;display:flex;gap:6px;align-items:center;animation:dIn .6s 2.6s both}
+  .demo .eqd i{font-style:normal;color:var(--grey)} .demo .eqd b{color:var(--lime);display:inline-block;animation:dSwap 1s 3.3s both}
+  @keyframes dIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes dDraw{to{stroke-dashoffset:0}}
+  @keyframes dSwap{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+  .reduce .demo *{animation:none !important} .reduce .demo .cutd line{stroke-dashoffset:0}
+
+  /* ספירה */
+  #sc{align-items:center;justify-content:center;text-align:center}
+  #cd{font-weight:800;font-size:64px;line-height:1.1;min-height:140px;display:flex;align-items:center;justify-content:center}
+  #cd.pulse{animation:pulse .6s ease-out} #cd.num{font-size:120px;color:var(--lime)}
+  @keyframes pulse{0%{transform:scale(.5);opacity:0}50%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+  .reduce #cd.pulse{animation:none}
 
   /* התקדמות */
-  .prog{display:flex;gap:8px;justify-content:center;direction:rtl}
+  .prog{display:flex;gap:7px;justify-content:center;direction:rtl}
   .prog span{width:34px;height:34px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--grey)}
-  .prog span.cur{border-color:var(--text);color:var(--text)}
-  .prog span.done{border:2px solid var(--text);color:var(--text)}
+  .prog span.cur{border:2px solid var(--text);color:var(--text)}
+  .prog span.done{border:2px solid var(--up);color:var(--up)}
+  .prog span svg{width:20px;height:20px;fill:currentColor}
+  .qlabel{font-weight:800;font-size:22px;color:var(--lime)}
 
   /* החידה */
-  .num{font-weight:800;font-size:56px;color:var(--lime);line-height:1}
-  .riddle{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 8px;direction:rtl;padding:18px 0 12px;min-height:150px}
-  .patch{width:104px;height:104px;flex:none;background:#101010;outline:2px dashed var(--text);outline-offset:5px;margin:0 6px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:58px}
-  .riddle.solo .patch{width:176px;height:176px}
+  .riddle{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 8px;direction:rtl;padding:12px 0 6px;min-height:130px}
+  .patch{width:84px;height:84px;flex:none;background:#101010;outline:2px dashed var(--text);outline-offset:5px;margin:0 4px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:46px}
+  .riddle.solo .patch{width:176px;height:176px;margin:0 6px}
   .patch img{width:100%;height:100%;object-fit:cover;display:block}
-  .patch small{font-size:12px;color:var(--grey);position:absolute}
   .sign{font-weight:800;font-size:46px;line-height:1;flex:none;display:flex;align-items:center;gap:6px}
   .plus{color:var(--grey);font-size:40px}
-  .cut{position:relative;padding:10px 16px;font-size:56px}
+  .cut{position:relative;padding:8px 12px;font-size:46px}
   .cut svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .cut line{stroke:var(--pink);stroke-width:4;stroke-linecap:round;stroke-dasharray:9 6;vector-effect:non-scaling-stroke}
-  .eq i{font-style:normal;color:var(--grey)}
-  .eq b{color:var(--lime)}
+  .eq i{font-style:normal;color:var(--grey)} .eq b{color:var(--lime)}
+  .sign.add b{color:var(--lime)}
 
-  /* תשובה */
+  /* תגובה ותשובה */
+  .fbbox{border:2px solid var(--pink);padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-radius:10px}
+  .fbbox .t{display:flex;align-items:flex-start;gap:10px;font-size:19px;line-height:1.4}
+  .fbbox .t svg{width:26px;height:26px;fill:var(--pink);flex:none;margin-top:1px}
+  .fbbox .t b{display:block;font-size:21px}
+  .fbbox .dir{font-size:17px;color:var(--text);border-top:1px dashed #444;padding-top:8px}
+  .fbbox .dir b{display:block;font-size:19px;color:var(--lime)}
+  .hints{display:flex;flex-direction:column;gap:8px}
+  .hint{border:2px dashed var(--lime);padding:10px 14px;font-size:18px;line-height:1.4}
+  .hint small{display:block;color:var(--lime);font-weight:600;margin-bottom:2px}
   .answer{display:flex;flex-direction:column;gap:10px}
-  #ans{width:100%;font:800 34px 'Heebo',sans-serif;text-align:center;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:66px;direction:rtl;outline:none}
+  #ans{width:100%;font:800 32px 'Heebo',sans-serif;text-align:center;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:64px;direction:rtl;outline:none}
+  #ans::placeholder{color:#666;font-weight:600}
   #ans:focus{border-color:var(--text)}
   #ans.err{border-color:var(--pink)}
-  .msg{min-height:26px;font-size:18px;text-align:center}
-  .chips{display:flex;gap:6px;justify-content:center;direction:rtl;min-height:48px}
-  .chips span{min-width:40px;height:46px;padding:0 6px;display:flex;align-items:center;justify-content:center;font:800 26px 'Heebo',sans-serif;border:2px dashed var(--line);color:var(--grey)}
-  .chips span.ok{border:2px solid var(--text);color:var(--text)}
+  #ans.shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .reduce #ans.shake{animation:none}
 
   /* הצלחה */
-  .replay{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;direction:rtl;min-height:64px;padding:8px 0}
-  .replay .tok{font:800 30px 'Heebo',sans-serif;border:2px solid var(--text);padding:4px 12px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
-  .replay .tok.show{opacity:1;transform:none}
-  .replay .tok.op{border:2px dashed var(--grey);color:var(--grey);font-size:22px}
-  .replay .tok.fin{border-color:var(--lime);color:var(--lime)}
-  .stampwrap{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .5s}
-  .stampwrap.show{opacity:1}
-  .country{font-weight:800;font-size:40px}
-  .flag{width:150px;height:100px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:13px;overflow:hidden}
-  .flag img{width:100%;height:100%;object-fit:cover}
-  .stamp{display:flex;align-items:center;gap:10px;border:3px solid var(--text);padding:8px 22px;font-weight:800;font-size:30px;transform:rotate(-2deg)}
-  .stamp .sym{font-size:26px}
+  .okhead{display:flex;align-items:center;gap:12px;font-weight:800;font-size:30px;line-height:1.2}
+  .okhead svg{width:44px;height:44px;fill:var(--up);flex:none}
+  .replay{display:flex;flex-direction:column;gap:6px;border-inline-start:3px solid var(--line);padding-inline-start:14px;margin:4px 0}
+  .replay .ln{font-size:19px;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+  .replay .ln.show{opacity:1;transform:none} .replay .ln.fin{font-weight:800;color:var(--lime)} .replay .ln.op{color:var(--grey)}
   .burst{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:5}
   .burst i{position:absolute;width:5px;height:22px;border-radius:3px}
+
+  /* חשיפה */
+  .ic{width:1em;height:1em;display:block;fill:currentColor}
+  .ic.up{color:var(--up)}.ic.down{color:var(--down)}.ic.dot{color:var(--grey)}
+  .revflag{position:relative;width:min(86%,330px);align-self:center;margin:18px 0 10px;outline:2px dashed var(--text);outline-offset:8px;line-height:0}
+  .revflag img{width:100%;aspect-ratio:var(--r,3/2);display:block}
+  .revflag::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+  #s3 .country{text-align:center;font-weight:800;font-size:44px;margin-top:10px}
+  .audiobox{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:6px}
+  .audiobox .play{appearance:none;border:2px solid var(--text);background:transparent;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+  .audiobox .play svg{width:26px;height:26px;fill:var(--text)}
+  #clipText{font-size:15px;color:var(--grey);max-width:240px;line-height:1.3}
+  .votebox{align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+  .votebox small{color:var(--grey);font-size:16px}
+  .stamp{display:flex;align-items:center;gap:10px;border:4px solid var(--text);padding:10px 26px;font-weight:800;font-size:36px;transform:rotate(-2deg);white-space:nowrap}
+  .stamp .sym{font-size:40px}
+  .stamp.v-for{border-color:var(--up)}.stamp.v-against{border-color:var(--down)}.stamp.v-abstain{border-color:var(--grey)}
 
   /* סיום */
   .list{display:flex;flex-direction:column;gap:8px}
   .row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:10px 14px;font-size:21px;font-weight:600}
   .row .sym{width:28px;text-align:center;font-size:22px}
+  .row .sym .ic{width:26px;height:26px;margin:auto}
   .row .st{margin-inline-start:auto;color:var(--grey);font-size:17px;font-weight:400}
   .row.miss{border-style:dashed;color:var(--grey)}
-  .credit{font-size:11px !important;color:#555;direction:ltr;text-align:left}
-  .tag{position:fixed;bottom:6px;left:8px;font-size:11px;color:#444}
+  .factcard{border:2px dashed var(--grey);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+  .factcard b{font-size:22px;color:var(--lime)} .factcard p{font-size:18px}
+  .lastmin{display:flex;flex-direction:column;gap:8px} .lastmin b{font-size:18px} .lastmin audio{width:100%} .lastmin .cap{font-size:15px;color:var(--grey)}
+  .tally{display:flex;gap:14px;flex-wrap:wrap;font-weight:600;font-size:18px;align-items:center}
+  .tally .t{display:inline-block;width:14px;height:14px;margin-inline-end:6px;border-radius:50%}
+  .tally .t.up{background:var(--up)}.tally .t.down{background:var(--down)}.tally .t.dot{background:var(--grey)} .tally .g{color:var(--grey);font-weight:400}
+  .credit{font-size:12px !important;color:#666;direction:ltr;text-align:left}
+
+  /* לוח מהירים */
+  .board{border:2px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .board h2{margin:0;font-size:22px}
+  .board input{font:600 20px 'Heebo',sans-serif;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px;min-height:48px;direction:rtl}
+  .board ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .board li{display:flex;gap:10px;font-size:19px;align-items:center;border-bottom:1px solid #222;padding:4px 0}
+  .board li b{width:26px;color:var(--lime)} .board li .n{flex:1} .board li .tm{color:var(--grey);font-variant-numeric:tabular-nums}
+  .board small{color:var(--grey);font-size:14px}
 </style>
 </head>
 <body>
 <div id="app">
+  <button id="mute" aria-label="השתקה" title="השתקה"><svg class="on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0 0 14 8v2.2l2.4 2.4c.1-.2.1-.4.1-.6zM19 12c0 .9-.2 1.8-.5 2.6l1.5 1.5A9 9 0 0 0 21 12a9 9 0 0 0-7-8.8v2.1A7 7 0 0 1 19 12zM4.3 3 3 4.3 7.7 9H3v6h4l5 5v-6.7l4.2 4.2c-.7.5-1.4.9-2.2 1.1v2.1a9 9 0 0 0 3.5-1.7l2 2 1.3-1.3L4.3 3zM12 4 9.9 6.1 12 8.2V4z"/></svg></button>
 
+  <!-- 0. פתיחה -->
   <section class="screen on" id="s0">
     <div class="spacer"></div>
-    <h1>חידות ציורים</h1>
-    <p class="grey">כל אחד לבד, בטלפון.</p>
+    <h1>איזו מדינה מסתתרת כאן?</h1>
+    <div class="demo" id="demo" aria-hidden="true">
+      <div class="tile"><img src="img/cookie-1.jpg" alt=""></div>
+      <div class="cutd">אב<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="4" y1="8" x2="96" y2="92"/><line x1="96" y1="8" x2="4" y2="92"/></svg></div>
+      <div class="eqd"><span>ת</span><i>=</i><b>ד</b></div>
+    </div>
+    <p>ציורים, אותיות וקצת מחשבה מחוץ לקופסה.</p>
+    <p class="grey">7 חידות. כמה תצליחו לפצח?</p>
     <div class="spacer"></div>
-    <button class="btn" id="go">מתחילים</button>
+    <button class="btn" id="go">מתחילים לפצח</button>
   </section>
 
+  <!-- ספירה -->
+  <section class="screen" id="sc" aria-live="assertive">
+    <div id="cd"></div>
+  </section>
+
+  <!-- 1. חידה -->
   <section class="screen" id="s1">
     <div class="prog" id="prog"></div>
-    <div class="num" id="rnum">1</div>
+    <div class="qlabel" id="qlabel"></div>
     <div class="riddle" id="riddle"></div>
 
-    <div class="answer" id="answerBox">
-      <input id="ans" type="text" inputmode="text" lang="he" dir="rtl" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="התשובה">
-      <div class="chips" id="chips" aria-hidden="true"></div>
-      <div class="msg" id="msg" role="status" aria-live="polite"></div>
-      <button class="btn" id="check">בדקו</button>
+    <div id="answerBox" class="answer">
+      <div id="fb" role="status" aria-live="polite"></div>
+      <div class="hints" id="hints"></div>
+      <input id="ans" type="text" inputmode="text" lang="he" dir="rtl" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="שם המדינה…" aria-label="שם המדינה">
+      <button class="btn" id="check">בודקים</button>
+      <button class="btn second" id="hintBtn">צריכים רמז?</button>
     </div>
 
     <div id="okBox" style="display:none;flex-direction:column;gap:12px">
+      <div class="okhead" role="status"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span id="okText"></span></div>
       <div class="replay" id="replay"></div>
-      <div class="stampwrap" id="stampwrap">
-        <div class="country" id="country"></div>
-        <div class="flag" id="flag"></div>
-        <div class="stamp" id="stamp"></div>
-      </div>
-      <button class="btn" id="next" style="display:none">הבאה</button>
+      <button class="btn" id="cont">ממשיכים</button>
     </div>
 
     <div class="spacer"></div>
     <button class="link" id="finish">סיימתי</button>
   </section>
 
+  <!-- 3. חשיפה -->
+  <section class="screen" id="s3">
+    <div class="prog" id="prog3"></div>
+    <div class="revflag" id="flag"></div>
+    <div class="country" id="country"></div>
+    <div class="audiobox"><button class="play" id="playBtn" aria-label="השמעה חוזרת"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button><span id="clipText"></span></div>
+    <div class="votebox"><small>ההצבעה ב־29.11.1947</small><div class="stamp" id="stamp"></div></div>
+    <div class="spacer"></div>
+    <button class="btn" id="next">הבאה</button>
+  </section>
+
+  <!-- 2. סיום -->
   <section class="screen" id="s2">
     <h1 id="endTitle">נחשפו</h1>
     <p class="grey" id="endSub"></p>
     <div class="list" id="endList"></div>
-    <div class="spacer"></div>
-    <p>הרימו מבט למסך הכיתה.</p>
-    <p class="credit">Photo: Glenn Francis, CC BY-SA 4.0 (Wikimedia Commons)</p>
+
+    <div class="board" id="boardBox" style="display:none">
+      <h2>מי הכי מהיר?</h2>
+      <div id="boardSubmit" style="display:none;flex-direction:column;gap:8px">
+        <small id="boardTime"></small>
+        <input id="nick" maxlength="20" placeholder="כינוי (לא שם מלא)" aria-label="כינוי">
+        <button class="btn second" id="nickSend">שמרו אותי בלוח</button>
+      </div>
+      <ol id="boardList"></ol>
+      <small id="boardNote"></small>
+    </div>
+
+    <div class="factcard"><b>הידעת?</b><p>ההצבעה תוכננה ליום רביעי, 26 בנובמבר 1947, אבל נדחתה בשלושה ימים. באמצע חל חג ההודיה האמריקאי, והימים האלה שימשו לשכנוע של מדינות שעדיין היססו. הדחייה הייתה חשובה: ההחלטה עברה בסוף בשני קולות מעל שני שלישים מהמצביעים.</p>
+    <p class="cap" style="font-size:14px;color:var(--grey)">מקורות חלוקים בשאלה מי יזם את הדחייה.</p></div>
+    <div class="lastmin">
+      <b>הדקה האחרונה של ההצבעה, מההקלטה של האו״ם</b>
+      <audio id="lastAudio" controls preload="none" src="audio/final.mp3"></audio>
+      <p class="cap">תקציר בעברית: נציגי המדינות נקראים בשמם וענו Yes, No או Abstention. בסוף נשיא העצרת, אוסוואלדו ארניה מברזיל, מכריז: ההחלטה התקבלה ב־33 קולות בעד, 13 נגד ו־10 נמנעים.</p>
+    </div>
+    <div class="tally"><span><i class="t up"></i>33 בעד</span><span><i class="t down"></i>13 נגד</span><span><i class="t dot"></i>10 נמנעו</span><span class="g">תאילנד נעדרה</span></div>
+    <p class="credit">Recording: UN Audiovisual Library, 128th plenary meeting of the General Assembly, 29 Nov 1947</p>
   </section>
 
-  <div class="tag" id="tag"></div>
+  <!-- לוח מהירים להקרנה -->
+  <section class="screen" id="sb">
+    <h1>מי הכי מהיר?</h1>
+    <div class="board"><ol id="boardBig"></ol><small id="boardBigNote"></small></div>
+  </section>
 </div>
 
 <script>
+/* ============ הגדרות ============ */
+/* לוח מהירים: להדביק כאן את כתובת ה־Web App של Google Apps Script (ראו leaderboard-apps-script.gs). ריק = הלוח כבוי. */
+const LB_URL = '';
+
 /* ============ נתונים ============ */
-/* img: קובץ ב־img/ (WebP). אם חסר, מוצג מחליף זמני (אימוג׳י) עד שמגיעה הרקמה. */
 const patch = (word, img, ph) => ({ t: 'patch', word, img, ph });
 const eq = (a, b) => ({ t: 'eq', a, b });
 const cut = s => ({ t: 'cut', s });
 const plus = { t: 'plus' };
+const add = s => ({ t: 'add', s });
 
+const UP   = '<svg class="ic up" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>';
+const DOWN = '<svg class="ic down" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>';
+const DOT  = '<svg class="ic dot" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+const WARN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>';
 const VOTE = {
-  for:     { sym: '▲', label: 'בעד' },
-  against: { sym: '■', label: 'נגד' },
-  abstain: { sym: '●', label: 'נמנעה' }
+  for:     { sym: UP,   label: 'בעד',   big: 'הצביעה בעד' },
+  against: { sym: DOWN, label: 'נגד',   big: 'הצביעה נגד' },
+  abstain: { sym: DOT,  label: 'נמנעה', big: 'נמנעה מהצבעה' }
 };
 
 const RIDDLES = [
-  { country: 'פרו',     vote: 'for',     flag: 'peru',
-    els: [patch('פרה', 'peru-1.jpg', '🐄'), eq('ה', 'ו')],
-    steps: [['פרה'], ['ה ← ו', 'op'], ['פרו', 'fin']] },
-  { country: 'צ׳ילה',   vote: 'abstain', flag: 'chile', alts: ['צילה'],
-    els: [patch('צ׳ילי', 'chile-1.jpg', '🌶️'), eq('י', 'ה')],
-    steps: [['צ׳ילי'], ['י ← ה', 'op'], ['צ׳ילה', 'fin']] },
-  { country: 'קובה',    vote: 'against', flag: 'cuba',
-    els: [patch('קובייה', 'cuba-1.jpg', '🎲'), cut('יי')],
-    steps: [['קובייה'], ['בלי יי', 'op'], ['קובה', 'fin']] },
-  { country: 'סין',     vote: 'abstain', flag: 'china',
-    els: [patch('סיר', 'china-1.jpg', '🍲'), eq('ר', 'ן')],
-    steps: [['סיר'], ['ר ← ן', 'op'], ['סין', 'fin']] },
-  { country: 'לבנון',   vote: 'against', flag: 'lebanon',
-    els: [patch('לבנה', 'lebanon-1.jpg', '🧱'), eq('ה', 'ון')],
-    steps: [['לבנה'], ['ה ← ון', 'op'], ['לבנון', 'fin']] },
-  { country: 'ברזיל',   vote: 'for',     flag: 'brazil',
-    els: [patch('ברז', 'brazil-1.jpg', '🚰'), plus, patch('ילד', 'brazil-2.jpg', '🧒'), cut('ד')],
-    steps: [['ברז'], ['ילד'], ['בלי ד', 'op'], ['ברז + יל', 'op'], ['ברזיל', 'fin']] },
-  { country: 'בריטניה', vote: 'abstain', flag: 'uk',
-    els: [patch('בריטני', 'uk-1.jpg', '🎤'), eq('י', 'יה')],
-    steps: [['בריטני'], ['י ← יה', 'op'], ['בריטניה', 'fin']] }
+  { country: 'דנמרק', vote: 'for', flag: 'denmark',
+    els: [patch('דן', 'face-dan.jpg', '🙂'), eq('ן', 'נ'), plus, patch('מרק', 'denmark-4.jpg', '🍲')],
+    hints: ['התחילו מהשם שבתמונה. איזו אות צריך להחליף בו?', 'בשם דן, החליפו את ן ב־נ. עכשיו חברו לציור השני.'],
+    replay: ['דן', 'מחליפים ן ב־נ', 'מקבלים דנ', 'מחברים דנ + מרק', 'מקבלים דנמרק'] },
+  { country: 'סוריה', vote: 'against', flag: 'syria',
+    els: [patch('עמרי', 'face-omri.jpg', '🙂'), eq('עמ', 'סו'), add('ה')],
+    hints: ['התחילו מהשם שבתמונה. אילו אותיות מוחלפות בו, ומה מוסיפים בסוף?', 'בשם עמרי, החליפו את עמ ב־סו. אחר כך הוסיפו ה.'],
+    replay: ['עמרי', 'מחליפים עמ ב־סו', 'מקבלים סורי', 'מוסיפים ה', 'מקבלים סוריה'] },
+  { country: 'ברזיל', vote: 'for', flag: 'brazil',
+    els: [patch('ברז', 'brazil-3.jpg', '🚰'), plus, patch('גילה', 'brazil-gila.jpg', '🙂'), cut('גה')],
+    hints: ['כל ציור הוא מילה אחת. מה קורה לשם שבציור השני, ואילו אותיות נמחקות ממנו?', 'בשם גילה, מוחקים את ג ואת ה. מה נשאר? חברו אותו אל הברז.'],
+    replay: ['ברז', 'גילה', 'מוחקים ג ו־ה', 'מקבלים יל', 'מחברים ברז + יל', 'מקבלים ברזיל'] },
+  { country: 'פרגוואי', vote: 'for', flag: 'paraguay', alts: ['פרגואי'],
+    els: [patch('פרג', 'paraguay-1.jpg', '🌺'), plus, patch('ינאי', 'face-yanai.jpg', '🙂'), eq('ינ', 'וו')],
+    hints: ['התחילו משני השמות שבציורים. באיזה שם צריך להחליף אותיות לפני החיבור?', 'בשם ינאי, החליפו את ינ ב־וו. עכשיו חברו אותו אל הפרג.'],
+    replay: ['פרג', 'ינאי', 'מחליפים ינ ב־וו', 'מקבלים וואי', 'מחברים פרג + וואי', 'מקבלים פרגוואי'] },
+  { country: 'אתיופיה', vote: 'abstain', flag: 'ethiopia',
+    els: [patch('איתי', 'face-itay.jpg', '🙂'), eq('אית', 'את'), add('ו'), plus, patch('פיה', 'ethiopia-1.jpg', '🧚')],
+    hints: ['יש כאן כמה פעולות על השם שבציור הראשון, ואחריהן חיבור לציור השני. איזה בלוק אותיות מוחלף?', 'בשם איתי, החליפו את אית ב־את, הוסיפו ו, ואז חברו לפיה.'],
+    replay: ['איתי', 'מחליפים אית ב־את', 'מקבלים אתי', 'מוסיפים ו', 'מחברים עם פיה', 'מקבלים אתיופיה'] },
+  { country: 'נורווגיה', vote: 'for', flag: 'norway', alts: ['נורווגייה'],
+    els: [patch('נוהר', 'face-nohar.jpg', '🙂'), eq('הר', 'רוו'), plus, patch('עוגיה', 'cookie-1.jpg', '🍪'), cut('עו')],
+    hints: ['התחילו מהשם שבציור הראשון. איזה בלוק אותיות מוחלף? ומה נשאר מהעוגיה אחרי המחיקה?', 'בשם נוהר, החליפו את הר ב־רוו. מהעוגיה מוחקים עו. חברו את שני החלקים.'],
+    replay: ['נוהר', 'מחליפים הר ב־רוו', 'מקבלים נורוו', 'עוגיה', 'מוחקים עו', 'מקבלים גיה', 'מחברים נורוו + גיה', 'מקבלים נורווגיה'] },
+  { country: 'יוון', vote: 'against', flag: 'greece', clip: 'greece',
+    els: [patch('ירדן', 'face-yarden.jpg', '🙂'), eq('רד', 'וו')],
+    hints: ['התחילו מהשם שבציור. איזה בלוק אותיות מוחלף, ובמה?', 'בשם ירדן, החליפו את רד ב־וו.'],
+    replay: ['ירדן', 'מחליפים רד ב־וו', 'מקבלים יוון'] }
 ];
+const N = RIDDLES.length;
 const TOTAL_VOTING = 56; // 33 + 13 + 10 (תאילנד נעדרה)
-
-/* ============ מצב ============ */
-const $ = id => document.getElementById(id);
-const store = {
-  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+const FR = { denmark: '37/28', norway: '22/16', paraguay: '5/3', brazil: '10/7', ethiopia: '2/1', syria: '3/2', greece: '3/2' };
+const CLIPS = {
+  for:     { files: ['yes1', 'yes2'], he: 'כך נשמעה תשובת Yes בהצבעה האמיתית (נציג של מדינה אחרת)' },
+  against: { files: ['no1', 'no2'],   he: 'כך נשמעה תשובת No בהצבעה האמיתית (נציג של מדינה אחרת)' },
+  abstain: { files: ['abs1', 'abs2'], he: 'כך נשמעה תשובת Abstention בהצבעה האמיתית (נציג של מדינה אחרת)' }
 };
-const q = new URLSearchParams(location.search);
-let variant = q.get('v');
-if (variant !== 'a' && variant !== 'b') {
-  variant = store.get('hit29-variant');
-  if (variant !== 'a' && variant !== 'b') { variant = Math.random() < .5 ? 'a' : 'b'; store.set('hit29-variant', variant); }
-}
-if (q.get('debug') === '1') $('tag').textContent = 'v' + variant;
 
-let cur = 0;
-const solved = new Array(RIDDLES.length).fill(false);
+/* ============ עזרים ============ */
+const $ = id => document.getElementById(id);
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+if (reduce) document.documentElement.classList.add('reduce');
 const norm = s => s.replace(/[\s׳'’"״\-־.]/g, '').normalize('NFC');
 const accepts = (r, s) => { const n = norm(s); return n === norm(r.country) || (r.alts || []).some(a => norm(a) === n); };
 
-function show(id){ document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id)); window.scrollTo(0,0); }
+/* טיימרים מושהים: מתבטלים בכל מעבר מסך, כדי שדבר מהחידה הקודמת לא ירוץ אחר כך */
+let timers = [];
+const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+/* אודיו: קטע אחד בכל רגע, השתקה גלובלית */
+let muted = false, curAudio = null, actx = null;
+function stopAudio(){ if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } const la = $('lastAudio'); if (la) la.pause(); }
+function playClip(name){
+  stopAudio(); if (muted) return;
+  try { curAudio = new Audio('audio/' + name + '.mp3'); const p = curAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function beep(freq, dur){
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.type = 'sine'; g.gain.value = 0.08;
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+$('mute').onclick = () => {
+  muted = !muted; $('mute').classList.toggle('muted', muted);
+  $('mute').setAttribute('aria-pressed', muted); if (muted) stopAudio();
+};
+
+function show(id){
+  clearTimers();
+  document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id));
+  window.scrollTo(0, 0);
+}
+
+/* ============ מצב ============ */
+let cur = 0, t0 = 0, t1 = 0, totalHints = 0;
+let solved = new Array(N).fill(false);
+let wrongSet = new Set(), lastSubmitted = '', hintsShown = 0;
 
 /* ============ תצוגה ============ */
-function drawProg(){
-  $('prog').innerHTML = RIDDLES.map((r,i) => {
-    const cls = solved[i] ? 'done' : (i === cur ? 'cur' : '');
-    return `<span class="${cls}">${solved[i] ? VOTE[r.vote].sym : i+1}</span>`;
+function progHtml(){
+  return RIDDLES.map((r, i) => {
+    if (solved[i]) return `<span class="done" aria-label="חידה ${i + 1} נפתרה">${CHECK}</span>`;
+    return `<span class="${i === cur ? 'cur' : ''}">${i + 1}</span>`;
   }).join('');
 }
+function drawProg(){ $('prog').innerHTML = progHtml(); $('prog3').innerHTML = progHtml(); }
 
 function patchEl(e){
   const d = document.createElement('div'); d.className = 'patch';
   const img = new Image(); img.alt = ''; img.src = 'img/' + e.img;
   img.onload = () => { d.textContent = ''; d.appendChild(img); };
-  d.textContent = e.ph;          // מחליף עד שהתמונה נטענת
-  d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'ציור');
+  d.textContent = e.ph; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'ציור');
   return d;
 }
 function signEl(e){
   const d = document.createElement('div'); d.className = 'sign';
   if (e.t === 'plus') { d.classList.add('plus'); d.textContent = '+'; }
+  if (e.t === 'add')  { d.classList.add('add'); d.innerHTML = `<span class="plus">+</span><b>${e.s}</b>`; }
   if (e.t === 'eq')   { d.classList.add('eq'); d.innerHTML = `<span>${e.a}</span><i>=</i><b>${e.b}</b>`; }
   if (e.t === 'cut')  { d.classList.add('cut'); d.innerHTML = `${e.s}<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="4" y1="8" x2="96" y2="92"/><line x1="96" y1="8" x2="4" y2="92"/></svg>`; }
   return d;
 }
 
 function loadRiddle(){
+  stopAudio();
   const r = RIDDLES[cur];
-  $('rnum').textContent = cur + 1;
+  $('qlabel').textContent = `חידה ${cur + 1} מתוך ${N}`;
   const box = $('riddle'); box.innerHTML = '';
   box.classList.toggle('solo', r.els.filter(e => e.t === 'patch').length === 1);
   r.els.forEach(e => box.appendChild(e.t === 'patch' ? patchEl(e) : signEl(e)));
-  $('ans').value = ''; $('ans').classList.remove('err');
-  $('msg').textContent = ''; $('chips').innerHTML = '';
-  $('answerBox').style.display = 'flex'; $('okBox').style.display = 'none';
-  $('stampwrap').classList.remove('show'); $('next').style.display = 'none'; $('replay').innerHTML = '';
+  wrongSet = new Set(); lastSubmitted = ''; hintsShown = 0;
+  $('ans').value = ''; $('ans').classList.remove('err', 'shake');
+  $('fb').innerHTML = ''; $('hints').innerHTML = '';
+  $('hintBtn').disabled = false; $('hintBtn').textContent = 'צריכים רמז?';
+  $('answerBox').style.display = 'flex'; $('okBox').style.display = 'none'; $('replay').innerHTML = '';
   drawProg();
 }
 
-/* ============ תגובות ============ */
-/* R1 הד קלט: שדה הטקסט עצמו, האותיות מופיעות מיד (שתי הגרסאות). */
-
-/* שגיאה — גרסה א׳: מסגרת ורודה והודעה. גרסה ב׳: סימון חלקי לפי מקום. */
-function onWrong(typed){
+/* ============ רמזים ============ */
+function revealHint(){
   const r = RIDDLES[cur];
-  $('ans').classList.add('err');
-  if (variant === 'a') {
-    $('msg').textContent = 'לא נכון. אפשר לתקן ולנסות שוב.';
-    $('chips').innerHTML = '';
-  } else {
-    const target = [...norm(r.country)], got = [...norm(typed)];
-    $('chips').innerHTML = got.map((ch,i) => `<span class="${target[i] === ch ? 'ok' : ''}">${ch}</span>`).join('');
-    const hit = got.filter((ch,i) => target[i] === ch).length;
-    $('msg').textContent = hit
-      ? 'האותיות המסומנות במקומן. בדקו את שאר המילה.'
-      : 'אף אות לא במקומה. חזרו לציורים ולסימנים.';
-  }
+  if (hintsShown >= r.hints.length) return;
+  const d = document.createElement('div'); d.className = 'hint';
+  d.innerHTML = `<small>רמז ${hintsShown + 1} מתוך ${r.hints.length}</small>${r.hints[hintsShown]}`;
+  $('hints').appendChild(d);
+  hintsShown++; totalHints++;
+  if (hintsShown >= r.hints.length) { $('hintBtn').disabled = true; $('hintBtn').textContent = 'אין עוד רמזים'; }
+  d.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
 }
 
-/* הצלחה — גרסה א׳: פרץ תפרים קצר ואז חותם. גרסה ב׳: שחזור הפתרון ואז חותם. */
+/* ============ טעות ============ */
+function clearFeedback(){ $('ans').classList.remove('err'); $('fb').innerHTML = ''; }
+function onWrong(typed){
+  const n = norm(typed);
+  if (n !== lastSubmitted) { wrongSet.add(n); lastSubmitted = n; }   /* אותה תשובה שוב לא נספרת */
+  const f = $('ans');
+  f.classList.add('err'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+  let html = `<div class="fbbox"><div class="t">${WARN}<div><b>עוד לא פיצחנו.</b>אפשר לתקן את התשובה ולנסות שוב.</div></div>`;
+  if (wrongSet.size >= 2) {
+    html += `<div class="dir"><b>רוצים כיוון?</b>בדקו שוב מה סימני ההחלפה והמחיקה עושים למילים.</div>`;
+  }
+  html += '</div>';
+  $('fb').innerHTML = html;
+  $('fb').scrollIntoView({ block: 'nearest' });
+}
+
+/* ============ הצלחה ============ */
 function burst(){
   if (reduce) return;
   const layer = document.createElement('div'); layer.className = 'burst';
   const cols = ['#8AB21A', '#FF77BC', '#F2F2F0'];
   for (let i = 0; i < 28; i++){
-    const p = document.createElement('i');
-    p.style.background = cols[i % 3];
-    p.style.left = (35 + Math.random()*30) + '%'; p.style.top = '38%';
-    layer.appendChild(p);
-    const ang = Math.random()*Math.PI*2, dist = 90 + Math.random()*160;
-    p.animate([
-      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
-      { transform: `translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) rotate(${Math.random()*360}deg)`, opacity: 0 }
-    ], { duration: 800 + Math.random()*300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    const p = document.createElement('i'); p.style.background = cols[i % 3];
+    p.style.left = (35 + Math.random() * 30) + '%'; p.style.top = '30%'; layer.appendChild(p);
+    const ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 160;
+    p.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
+               { transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }],
+              { duration: 800 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
   }
-  document.body.appendChild(layer); setTimeout(() => layer.remove(), 1300);
-}
-
-function revealStamp(r){
-  $('country').textContent = r.country;
-  const fl = $('flag'); fl.innerHTML = 'דגל';
-  const img = new Image(); img.alt = 'דגל ' + r.country; img.src = 'img/flag-' + r.flag + '.webp';
-  img.onload = () => { fl.textContent = ''; fl.appendChild(img); };
-  const v = VOTE[r.vote];
-  $('stamp').innerHTML = `<span class="sym">${v.sym}</span><span>${v.label}</span>`;
-  $('stampwrap').classList.add('show');
-  $('next').style.display = 'block';
-  $('next').textContent = cur === RIDDLES.length - 1 ? 'לסיום' : 'הבאה';
+  document.body.appendChild(layer); setTimeout(() => layer.remove(), 1400);
 }
 
 function onRight(){
   const r = RIDDLES[cur];
   solved[cur] = true; drawProg();
+  if (solved.every(Boolean)) t1 = Date.now();
   $('ans').blur();
   $('answerBox').style.display = 'none'; $('okBox').style.display = 'flex';
+  $('okText').textContent = `פיצחתם — ${r.country}!`;
+  burst();
   const rp = $('replay'); rp.innerHTML = '';
-  if (variant === 'a') {
-    burst();
-    const t = document.createElement('div'); t.className = 'tok fin show'; t.textContent = r.country; rp.appendChild(t);
-    setTimeout(() => revealStamp(r), reduce ? 0 : 700);
-  } else {
-    let delay = 0;
-    r.steps.forEach(([txt, kind]) => {
-      const t = document.createElement('div'); t.className = 'tok ' + (kind || ''); t.textContent = txt; rp.appendChild(t);
-      setTimeout(() => t.classList.add('show'), reduce ? 0 : delay);
-      delay += reduce ? 0 : 650;
-    });
-    setTimeout(() => revealStamp(r), reduce ? 0 : delay + 300);
-  }
+  r.replay.forEach((txt, i) => {
+    const d = document.createElement('div');
+    d.className = 'ln' + (i === r.replay.length - 1 ? ' fin' : (/^(מחליפים|מוחקים|מוסיפים|מחברים)/.test(txt) ? ' op' : ''));
+    d.textContent = txt; rp.appendChild(d);
+    later(() => d.classList.add('show'), reduce ? 0 : 250 + i * 380);
+  });
 }
 
 function check(){
@@ -307,8 +450,47 @@ function check(){
   accepts(RIDDLES[cur], v) ? onRight() : onWrong(v);
 }
 
+/* ============ חשיפה היסטורית ============ */
+function goReveal(){
+  stopAudio();
+  const r = RIDDLES[cur];
+  show('s3');
+  const fl = $('flag'); fl.innerHTML = '';
+  fl.style.setProperty('--r', FR[r.flag] || '3/2');
+  const img = new Image(); img.alt = 'דגל ' + r.country; img.src = 'img/flags/' + r.flag + '.svg'; fl.appendChild(img);
+  $('country').textContent = r.country;
+  const v = VOTE[r.vote];
+  $('stamp').className = 'stamp v-' + r.vote;
+  $('stamp').innerHTML = `<span class="sym">${v.sym}</span><span>${v.big}</span>`;
+  const clip = r.clip ? { files: [r.clip], he: 'הקריאה לנציג יוון והתשובה שלו, מההצבעה האמיתית' } : CLIPS[r.vote];
+  const name = clip.files[Math.floor(Math.random() * clip.files.length)];
+  $('clipText').textContent = clip.he;
+  $('playBtn').onclick = () => playClip(name);
+  $('next').textContent = cur === N - 1 ? 'לסיום' : 'הבאה';
+  drawProg();   /* סרגל ההתקדמות נשאר ✓; סמלי ההצבעה מופיעים בחותם ובמסך הסיום */
+  later(() => playClip(name), 350);
+}
+
+/* ============ סיום ולוח מהירים ============ */
+function fmt(sec){ const m = Math.floor(sec / 60), s = Math.round(sec % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+function renderBoard(list, target){
+  target.innerHTML = list.length
+    ? list.map((e, i) => `<li><b>${i + 1}</b><span class="n"></span><span class="tm">${fmt(e.sec)}</span></li>`).join('')
+    : '<li><span class="n" style="color:var(--grey)">עוד אין תוצאות</span></li>';
+  [...target.querySelectorAll('.n')].forEach((el, i) => { if (list[i]) el.textContent = list[i].nick; });
+}
+async function loadBoard(target, noteEl){
+  if (!LB_URL) return;
+  try {
+    const r = await fetch(LB_URL + (LB_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
+    const j = await r.json();
+    renderBoard((j.top || []).slice(0, 10), target);
+    if (noteEl) noteEl.textContent = '';
+  } catch (e) { if (noteEl) noteEl.textContent = 'הלוח לא זמין כרגע.'; }
+}
 function end(){
-  const done = RIDDLES.map((r,i) => ({ r, ok: solved[i] }));
+  stopAudio();
+  const done = RIDDLES.map((r, i) => ({ r, ok: solved[i] }));
   const n = done.filter(d => d.ok).length;
   $('endTitle').textContent = `נחשפו ${n} מדינות`;
   $('endSub').textContent = `בהצבעה השתתפו ${TOTAL_VOTING} מדינות. אלה רק ${n} מהן.`;
@@ -316,15 +498,60 @@ function end(){
     ? `<div class="row"><span class="sym">${VOTE[d.r.vote].sym}</span>${d.r.country}<span class="st">${VOTE[d.r.vote].label}</span></div>`
     : `<div class="row miss"><span class="sym">?</span>לא נפתרה<span class="st"></span></div>`).join('');
   show('s2');
+  if (LB_URL) {
+    $('boardBox').style.display = 'flex';
+    const all = solved.every(Boolean);
+    $('boardSubmit').style.display = all ? 'flex' : 'none';
+    if (all) $('boardTime').textContent = `פיצחתם את כל ${N} החידות ב־${fmt((t1 - t0) / 1000)}. רוצים להופיע בלוח?`;
+    else $('boardNote').textContent = 'כדי להופיע בלוח צריך לפצח את כל החידות.';
+    loadBoard($('boardList'), $('boardNote'));
+  }
+}
+$('nickSend').onclick = async () => {
+  const nick = $('nick').value.trim().slice(0, 20); if (!nick) { $('nick').focus(); return; }
+  $('nickSend').disabled = true;
+  try {
+    await fetch(LB_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ nick, sec: Math.round((t1 - t0) / 100) / 10, hints: totalHints }) });
+    $('boardSubmit').style.display = 'none'; $('boardNote').textContent = 'נשמר. הלוח מתעדכן...';
+    later(() => loadBoard($('boardList'), $('boardNote')), 1500);
+  } catch (e) { $('nickSend').disabled = false; $('boardNote').textContent = 'לא הצלחנו לשמור. נסו שוב.'; }
+};
+
+/* ============ פתיחה וספירה ============ */
+function startCountdown(){
+  show('sc');
+  const cd = $('cd');
+  const seq = [['מוכנים?', 0, false], ['3', 1, true], ['2', 1, true], ['1', 1, true], ['מפצחים!', 2, false]];
+  const step = reduce ? 450 : 750;
+  seq.forEach(([txt, snd, isNum], i) => later(() => {
+    cd.textContent = txt; cd.className = (isNum ? 'num ' : '') + 'pulse';
+    if (snd === 1) beep(660, 0.12);
+    if (snd === 2) beep(990, 0.22);
+  }, i * step));
+  later(() => { show('s1'); cur = 0; loadRiddle(); t0 = Date.now(); setTimeout(() => $('ans').focus(), 60); }, seq.length * step);
 }
 
 /* ============ אירועים ============ */
-$('go').onclick = () => { show('s1'); loadRiddle(); setTimeout(() => $('ans').focus(), 50); };
+$('go').onclick = () => {
+  solved = new Array(N).fill(false); totalHints = 0;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+  startCountdown();
+};
 $('check').onclick = check;
 $('ans').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
-$('ans').addEventListener('input', () => { $('ans').classList.remove('err'); $('msg').textContent = ''; $('chips').innerHTML = ''; });
-$('next').onclick = () => { if (cur === RIDDLES.length - 1) end(); else { cur++; loadRiddle(); setTimeout(() => $('ans').focus(), 50); } };
+$('ans').addEventListener('input', clearFeedback);
+$('hintBtn').onclick = revealHint;
+$('cont').onclick = goReveal;
+$('next').onclick = () => { if (cur === N - 1) end(); else { cur++; show('s1'); loadRiddle(); setTimeout(() => $('ans').focus(), 60); } };
 $('finish').onclick = end;
+
+/* מצב הקרנה: ?board=1 */
+if (new URLSearchParams(location.search).get('board') === '1') {
+  show('sb'); $('mute').style.display = 'none';
+  const tick = () => loadBoard($('boardBig'), $('boardBigNote'));
+  if (LB_URL) { tick(); setInterval(tick, 10000); } else { $('boardBigNote').textContent = 'הלוח עוד לא הוגדר.'; }
+}
 </script>
 </body>
 </html>
