@@ -152,7 +152,7 @@
     <div class="spacer"></div>
     <h1>איזו מדינה מסתתרת כאן?</h1>
     <div class="demo" id="demo" aria-hidden="true">
-      <div class="tile"><img src="img/cookie-1.jpg" alt=""></div>
+      <div class="tile"><img src="img/cookie-1.jpg" alt="" onerror="this.onerror=null;this.src='cookie-1.jpg'"></div>
       <div class="cutd">אב<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="4" y1="8" x2="96" y2="92"/><line x1="96" y1="8" x2="4" y2="92"/></svg></div>
       <div class="eqd"><span>ת</span><i>=</i><b>ד</b></div>
     </div>
@@ -223,7 +223,7 @@
     <p class="cap" style="font-size:14px;color:var(--grey)">מקורות חלוקים בשאלה מי יזם את הדחייה.</p></div>
     <div class="lastmin">
       <b>הדקה האחרונה של ההצבעה, מההקלטה של האו״ם</b>
-      <audio id="lastAudio" controls preload="none" src="audio/final.mp3"></audio>
+      <audio id="lastAudio" controls preload="none" src="audio/final.mp3" onerror="if(this.src.indexOf('/audio/')>-1){this.src='final.mp3'}"></audio>
       <p class="cap">תקציר בעברית: נציגי המדינות נקראים בשמם וענו Yes, No או Abstention. בסוף נשיא העצרת, אוסוואלדו ארניה מברזיל, מכריז: ההחלטה התקבלה ב־33 קולות בעד, 13 נגד ו־10 נמנעים.</p>
     </div>
     <div class="tally"><span><i class="t up"></i>33 בעד</span><span><i class="t down"></i>13 נגד</span><span><i class="t dot"></i>10 נמנעו</span><span class="g">תאילנד נעדרה</span></div>
@@ -316,7 +316,11 @@ let muted = false, curAudio = null, actx = null;
 function stopAudio(){ if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } const la = $('lastAudio'); if (la) la.pause(); }
 function playClip(name){
   stopAudio(); if (muted) return;
-  try { curAudio = new Audio('audio/' + name + '.mp3'); const p = curAudio.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  try {
+    const a = new Audio('audio/' + name + '.mp3'); curAudio = a;
+    a.addEventListener('error', () => { if (curAudio === a && a.src.indexOf('/audio/') > -1) { a.src = name + '.mp3'; const q = a.play(); if (q && q.catch) q.catch(() => {}); } }, { once: true });
+    const p = a.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
 }
 function beep(freq, dur){
   if (muted) return;
@@ -354,7 +358,9 @@ function drawProg(){ $('prog').innerHTML = progHtml(); $('prog3').innerHTML = pr
 
 function patchEl(e){
   const d = document.createElement('div'); d.className = 'patch';
-  const img = new Image(); img.alt = ''; img.src = 'img/' + e.img;
+  const img = new Image(); img.alt = '';
+  img.onerror = () => { img.onerror = null; img.src = e.img; };
+  img.src = 'img/' + e.img;
   img.onload = () => { d.textContent = ''; d.appendChild(img); };
   d.textContent = e.ph; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'ציור');
   return d;
@@ -457,7 +463,9 @@ function goReveal(){
   show('s3');
   const fl = $('flag'); fl.innerHTML = '';
   fl.style.setProperty('--r', FR[r.flag] || '3/2');
-  const img = new Image(); img.alt = 'דגל ' + r.country; img.src = 'img/flags/' + r.flag + '.svg'; fl.appendChild(img);
+  const img = new Image(); img.alt = 'דגל ' + r.country;
+  img.onerror = () => { img.onerror = null; img.src = r.flag + '.svg'; };
+  img.src = 'img/flags/' + r.flag + '.svg'; fl.appendChild(img);
   $('country').textContent = r.country;
   const v = VOTE[r.vote];
   $('stamp').className = 'stamp v-' + r.vote;
