@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<title>חידות ציורים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0A0A0A;--card:#161616;--line:#333;--lime:#8AB21A;--pink:#FF77BC;--text:#F2F2F0;--grey:#9A9A98}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Heebo',system-ui,sans-serif;min-height:100%}
+  body{display:flex;justify-content:center}
+  #app{width:100%;max-width:480px;min-height:100svh;padding:16px 16px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;position:relative}
+  .screen{display:none;flex-direction:column;gap:14px;flex:1}
+  .screen.on{display:flex}
+  h1{font-weight:800;font-size:32px;margin:0;line-height:1.1}
+  p{margin:0;font-size:19px;line-height:1.45}
+  .grey{color:var(--grey)}
+  .btn{appearance:none;border:0;border-radius:14px;padding:14px 18px;font:800 21px 'Heebo',sans-serif;background:var(--lime);color:#0A0A0A;width:100%;min-height:56px}
+  .btn[disabled]{background:#2a2a2a;color:#6c6c6c}
+  .btn.ghost{background:transparent;border:2px solid var(--grey);color:var(--text)}
+  .link{appearance:none;background:none;border:0;color:var(--grey);font:400 16px 'Heebo',sans-serif;text-decoration:underline;padding:10px;align-self:center}
+  .spacer{flex:1}
+
+  /* התקדמות */
+  .prog{display:flex;gap:8px;justify-content:center;direction:rtl}
+  .prog span{width:34px;height:34px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--grey)}
+  .prog span.cur{border-color:var(--text);color:var(--text)}
+  .prog span.done{border:2px solid var(--text);color:var(--text)}
+
+  /* החידה */
+  .num{font-weight:800;font-size:56px;color:var(--lime);line-height:1}
+  .riddle{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 8px;direction:rtl;padding:18px 0 12px;min-height:150px}
+  .patch{width:104px;height:104px;flex:none;background:#101010;outline:2px dashed var(--text);outline-offset:5px;margin:0 6px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:58px}
+  .riddle.solo .patch{width:176px;height:176px}
+  .patch img{width:100%;height:100%;object-fit:cover;display:block}
+  .patch small{font-size:12px;color:var(--grey);position:absolute}
+  .sign{font-weight:800;font-size:46px;line-height:1;flex:none;display:flex;align-items:center;gap:6px}
+  .plus{color:var(--grey);font-size:40px}
+  .cut{position:relative;padding:10px 16px;font-size:56px}
+  .cut svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .cut line{stroke:var(--pink);stroke-width:4;stroke-linecap:round;stroke-dasharray:9 6;vector-effect:non-scaling-stroke}
+  .eq i{font-style:normal;color:var(--grey)}
+  .eq b{color:var(--lime)}
+
+  /* תשובה */
+  .answer{display:flex;flex-direction:column;gap:10px}
+  #ans{width:100%;font:800 34px 'Heebo',sans-serif;text-align:center;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:66px;direction:rtl;outline:none}
+  #ans:focus{border-color:var(--text)}
+  #ans.err{border-color:var(--pink)}
+  .msg{min-height:26px;font-size:18px;text-align:center}
+  .chips{display:flex;gap:6px;justify-content:center;direction:rtl;min-height:48px}
+  .chips span{min-width:40px;height:46px;padding:0 6px;display:flex;align-items:center;justify-content:center;font:800 26px 'Heebo',sans-serif;border:2px dashed var(--line);color:var(--grey)}
+  .chips span.ok{border:2px solid var(--text);color:var(--text)}
+
+  /* הצלחה */
+  .replay{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;direction:rtl;min-height:64px;padding:8px 0}
+  .replay .tok{font:800 30px 'Heebo',sans-serif;border:2px solid var(--text);padding:4px 12px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+  .replay .tok.show{opacity:1;transform:none}
+  .replay .tok.op{border:2px dashed var(--grey);color:var(--grey);font-size:22px}
+  .replay .tok.fin{border-color:var(--lime);color:var(--lime)}
+  .stampwrap{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .5s}
+  .stampwrap.show{opacity:1}
+  .country{font-weight:800;font-size:40px}
+  .flag{width:150px;height:100px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:13px;overflow:hidden}
+  .flag img{width:100%;height:100%;object-fit:cover}
+  .stamp{display:flex;align-items:center;gap:10px;border:3px solid var(--text);padding:8px 22px;font-weight:800;font-size:30px;transform:rotate(-2deg)}
+  .stamp .sym{font-size:26px}
+  .burst{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:5}
+  .burst i{position:absolute;width:5px;height:22px;border-radius:3px}
+
+  /* סיום */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:10px 14px;font-size:21px;font-weight:600}
+  .row .sym{width:28px;text-align:center;font-size:22px}
+  .row .st{margin-inline-start:auto;color:var(--grey);font-size:17px;font-weight:400}
+  .row.miss{border-style:dashed;color:var(--grey)}
+  .credit{font-size:11px !important;color:#555;direction:ltr;text-align:left}
+  .tag{position:fixed;bottom:6px;left:8px;font-size:11px;color:#444}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section class="screen on" id="s0">
+    <div class="spacer"></div>
+    <h1>חידות ציורים</h1>
+    <p class="grey">כל אחד לבד, בטלפון.</p>
+    <div class="spacer"></div>
+    <button class="btn" id="go">מתחילים</button>
+  </section>
+
+  <section class="screen" id="s1">
+    <div class="prog" id="prog"></div>
+    <div class="num" id="rnum">1</div>
+    <div class="riddle" id="riddle"></div>
+
+    <div class="answer" id="answerBox">
+      <input id="ans" type="text" inputmode="text" lang="he" dir="rtl" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="התשובה">
+      <div class="chips" id="chips" aria-hidden="true"></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <button class="btn" id="check">בדקו</button>
+    </div>
+
+    <div id="okBox" style="display:none;flex-direction:column;gap:12px">
+      <div class="replay" id="replay"></div>
+      <div class="stampwrap" id="stampwrap">
+        <div class="country" id="country"></div>
+        <div class="flag" id="flag"></div>
+        <div class="stamp" id="stamp"></div>
+      </div>
+      <button class="btn" id="next" style="display:none">הבאה</button>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="link" id="finish">סיימתי</button>
+  </section>
+
+  <section class="screen" id="s2">
+    <h1 id="endTitle">נחשפו</h1>
+    <p class="grey" id="endSub"></p>
+    <div class="list" id="endList"></div>
+    <div class="spacer"></div>
+    <p>הרימו מבט למסך הכיתה.</p>
+    <p class="credit">Photo: Glenn Francis, CC BY-SA 4.0 (Wikimedia Commons)</p>
+  </section>
+
+  <div class="tag" id="tag"></div>
+</div>
+
+<script>
+/* ============ נתונים ============ */
+/* img: קובץ ב־img/ (WebP). אם חסר, מוצג מחליף זמני (אימוג׳י) עד שמגיעה הרקמה. */
+const patch = (word, img, ph) => ({ t: 'patch', word, img, ph });
+const eq = (a, b) => ({ t: 'eq', a, b });
+const cut = s => ({ t: 'cut', s });
+const plus = { t: 'plus' };
+
+const VOTE = {
+  for:     { sym: '▲', label: 'בעד' },
+  against: { sym: '■', label: 'נגד' },
+  abstain: { sym: '●', label: 'נמנעה' }
+};
+
+const RIDDLES = [
+  { country: 'פרו',     vote: 'for',     flag: 'peru',
+    els: [patch('פרה', 'peru-1.jpg', '🐄'), eq('ה', 'ו')],
+    steps: [['פרה'], ['ה ← ו', 'op'], ['פרו', 'fin']] },
+  { country: 'צ׳ילה',   vote: 'abstain', flag: 'chile', alts: ['צילה'],
+    els: [patch('צ׳ילי', 'chile-1.jpg', '🌶️'), eq('י', 'ה')],
+    steps: [['צ׳ילי'], ['י ← ה', 'op'], ['צ׳ילה', 'fin']] },
+  { country: 'קובה',    vote: 'against', flag: 'cuba',
+    els: [patch('קובייה', 'cuba-1.jpg', '🎲'), cut('יי')],
+    steps: [['קובייה'], ['בלי יי', 'op'], ['קובה', 'fin']] },
+  { country: 'סין',     vote: 'abstain', flag: 'china',
+    els: [patch('סיר', 'china-1.jpg', '🍲'), eq('ר', 'ן')],
+    steps: [['סיר'], ['ר ← ן', 'op'], ['סין', 'fin']] },
+  { country: 'לבנון',   vote: 'against', flag: 'lebanon',
+    els: [patch('לבנה', 'lebanon-1.jpg', '🧱'), eq('ה', 'ון')],
+    steps: [['לבנה'], ['ה ← ון', 'op'], ['לבנון', 'fin']] },
+  { country: 'ברזיל',   vote: 'for',     flag: 'brazil',
+    els: [patch('ברז', 'brazil-1.jpg', '🚰'), plus, patch('ילד', 'brazil-2.jpg', '🧒'), cut('ד')],
+    steps: [['ברז'], ['ילד'], ['בלי ד', 'op'], ['ברז + יל', 'op'], ['ברזיל', 'fin']] },
+  { country: 'בריטניה', vote: 'abstain', flag: 'uk',
+    els: [patch('בריטני', 'uk-1.jpg', '🎤'), eq('י', 'יה')],
+    steps: [['בריטני'], ['י ← יה', 'op'], ['בריטניה', 'fin']] }
+];
+const TOTAL_VOTING = 56; // 33 + 13 + 10 (תאילנד נעדרה)
+
+/* ============ מצב ============ */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+};
+const q = new URLSearchParams(location.search);
+let variant = q.get('v');
+if (variant !== 'a' && variant !== 'b') {
+  variant = store.get('hit29-variant');
+  if (variant !== 'a' && variant !== 'b') { variant = Math.random() < .5 ? 'a' : 'b'; store.set('hit29-variant', variant); }
+}
+if (q.get('debug') === '1') $('tag').textContent = 'v' + variant;
+
+let cur = 0;
+const solved = new Array(RIDDLES.length).fill(false);
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const norm = s => s.replace(/[\s׳'’"״\-־.]/g, '').normalize('NFC');
+const accepts = (r, s) => { const n = norm(s); return n === norm(r.country) || (r.alts || []).some(a => norm(a) === n); };
+
+function show(id){ document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id)); window.scrollTo(0,0); }
+
+/* ============ תצוגה ============ */
+function drawProg(){
+  $('prog').innerHTML = RIDDLES.map((r,i) => {
+    const cls = solved[i] ? 'done' : (i === cur ? 'cur' : '');
+    return `<span class="${cls}">${solved[i] ? VOTE[r.vote].sym : i+1}</span>`;
+  }).join('');
+}
+
+function patchEl(e){
+  const d = document.createElement('div'); d.className = 'patch';
+  const img = new Image(); img.alt = ''; img.src = 'img/' + e.img;
+  img.onload = () => { d.textContent = ''; d.appendChild(img); };
+  d.textContent = e.ph;          // מחליף עד שהתמונה נטענת
+  d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'ציור');
+  return d;
+}
+function signEl(e){
+  const d = document.createElement('div'); d.className = 'sign';
+  if (e.t === 'plus') { d.classList.add('plus'); d.textContent = '+'; }
+  if (e.t === 'eq')   { d.classList.add('eq'); d.innerHTML = `<span>${e.a}</span><i>=</i><b>${e.b}</b>`; }
+  if (e.t === 'cut')  { d.classList.add('cut'); d.innerHTML = `${e.s}<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="4" y1="8" x2="96" y2="92"/><line x1="96" y1="8" x2="4" y2="92"/></svg>`; }
+  return d;
+}
+
+function loadRiddle(){
+  const r = RIDDLES[cur];
+  $('rnum').textContent = cur + 1;
+  const box = $('riddle'); box.innerHTML = '';
+  box.classList.toggle('solo', r.els.filter(e => e.t === 'patch').length === 1);
+  r.els.forEach(e => box.appendChild(e.t === 'patch' ? patchEl(e) : signEl(e)));
+  $('ans').value = ''; $('ans').classList.remove('err');
+  $('msg').textContent = ''; $('chips').innerHTML = '';
+  $('answerBox').style.display = 'flex'; $('okBox').style.display = 'none';
+  $('stampwrap').classList.remove('show'); $('next').style.display = 'none'; $('replay').innerHTML = '';
+  drawProg();
+}
+
+/* ============ תגובות ============ */
+/* R1 הד קלט: שדה הטקסט עצמו, האותיות מופיעות מיד (שתי הגרסאות). */
+
+/* שגיאה — גרסה א׳: מסגרת ורודה והודעה. גרסה ב׳: סימון חלקי לפי מקום. */
+function onWrong(typed){
+  const r = RIDDLES[cur];
+  $('ans').classList.add('err');
+  if (variant === 'a') {
+    $('msg').textContent = 'לא נכון. אפשר לתקן ולנסות שוב.';
+    $('chips').innerHTML = '';
+  } else {
+    const target = [...norm(r.country)], got = [...norm(typed)];
+    $('chips').innerHTML = got.map((ch,i) => `<span class="${target[i] === ch ? 'ok' : ''}">${ch}</span>`).join('');
+    const hit = got.filter((ch,i) => target[i] === ch).length;
+    $('msg').textContent = hit
+      ? 'האותיות המסומנות במקומן. בדקו את שאר המילה.'
+      : 'אף אות לא במקומה. חזרו לציורים ולסימנים.';
+  }
+}
+
+/* הצלחה — גרסה א׳: פרץ תפרים קצר ואז חותם. גרסה ב׳: שחזור הפתרון ואז חותם. */
+function burst(){
+  if (reduce) return;
+  const layer = document.createElement('div'); layer.className = 'burst';
+  const cols = ['#8AB21A', '#FF77BC', '#F2F2F0'];
+  for (let i = 0; i < 28; i++){
+    const p = document.createElement('i');
+    p.style.background = cols[i % 3];
+    p.style.left = (35 + Math.random()*30) + '%'; p.style.top = '38%';
+    layer.appendChild(p);
+    const ang = Math.random()*Math.PI*2, dist = 90 + Math.random()*160;
+    p.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) rotate(${Math.random()*360}deg)`, opacity: 0 }
+    ], { duration: 800 + Math.random()*300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  }
+  document.body.appendChild(layer); setTimeout(() => layer.remove(), 1300);
+}
+
+function revealStamp(r){
+  $('country').textContent = r.country;
+  const fl = $('flag'); fl.innerHTML = 'דגל';
+  const img = new Image(); img.alt = 'דגל ' + r.country; img.src = 'img/flag-' + r.flag + '.webp';
+  img.onload = () => { fl.textContent = ''; fl.appendChild(img); };
+  const v = VOTE[r.vote];
+  $('stamp').innerHTML = `<span class="sym">${v.sym}</span><span>${v.label}</span>`;
+  $('stampwrap').classList.add('show');
+  $('next').style.display = 'block';
+  $('next').textContent = cur === RIDDLES.length - 1 ? 'לסיום' : 'הבאה';
+}
+
+function onRight(){
+  const r = RIDDLES[cur];
+  solved[cur] = true; drawProg();
+  $('ans').blur();
+  $('answerBox').style.display = 'none'; $('okBox').style.display = 'flex';
+  const rp = $('replay'); rp.innerHTML = '';
+  if (variant === 'a') {
+    burst();
+    const t = document.createElement('div'); t.className = 'tok fin show'; t.textContent = r.country; rp.appendChild(t);
+    setTimeout(() => revealStamp(r), reduce ? 0 : 700);
+  } else {
+    let delay = 0;
+    r.steps.forEach(([txt, kind]) => {
+      const t = document.createElement('div'); t.className = 'tok ' + (kind || ''); t.textContent = txt; rp.appendChild(t);
+      setTimeout(() => t.classList.add('show'), reduce ? 0 : delay);
+      delay += reduce ? 0 : 650;
+    });
+    setTimeout(() => revealStamp(r), reduce ? 0 : delay + 300);
+  }
+}
+
+function check(){
+  const v = $('ans').value;
+  if (!norm(v)) return;
+  accepts(RIDDLES[cur], v) ? onRight() : onWrong(v);
+}
+
+function end(){
+  const done = RIDDLES.map((r,i) => ({ r, ok: solved[i] }));
+  const n = done.filter(d => d.ok).length;
+  $('endTitle').textContent = `נחשפו ${n} מדינות`;
+  $('endSub').textContent = `בהצבעה השתתפו ${TOTAL_VOTING} מדינות. אלה רק ${n} מהן.`;
+  $('endList').innerHTML = done.map(d => d.ok
+    ? `<div class="row"><span class="sym">${VOTE[d.r.vote].sym}</span>${d.r.country}<span class="st">${VOTE[d.r.vote].label}</span></div>`
+    : `<div class="row miss"><span class="sym">?</span>לא נפתרה<span class="st"></span></div>`).join('');
+  show('s2');
+}
+
+/* ============ אירועים ============ */
+$('go').onclick = () => { show('s1'); loadRiddle(); setTimeout(() => $('ans').focus(), 50); };
+$('check').onclick = check;
+$('ans').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+$('ans').addEventListener('input', () => { $('ans').classList.remove('err'); $('msg').textContent = ''; $('chips').innerHTML = ''; });
+$('next').onclick = () => { if (cur === RIDDLES.length - 1) end(); else { cur++; loadRiddle(); setTimeout(() => $('ans').focus(), 50); } };
+$('finish').onclick = end;
+</script>
+</body>
+</html>
