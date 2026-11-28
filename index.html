@@ -157,7 +157,7 @@
   @keyframes stampIn{0%{transform:rotate(-10deg) scale(2.4);opacity:0}55%{transform:rotate(-2deg) scale(.94);opacity:1}72%{transform:rotate(-2deg) scale(1.04)}100%{transform:rotate(-2deg) scale(1);opacity:1}}
   .stamp.go{animation:stampIn .55s cubic-bezier(.2,.8,.3,1) both}
   .reduce .stamp.go{animation:none}
-  .audiobox{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:4px}
+  .audiobox{display:none;align-items:center;gap:12px;justify-content:center;margin-top:4px}
   .play{appearance:none;border:2px solid var(--text);background:transparent;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
   .play svg{width:26px;height:26px;fill:var(--text)} .play .pa{display:none} .play.playing .pl{display:none} .play.playing .pa{display:block}
   #clipText{font-size:15px;color:var(--grey);max-width:240px;line-height:1.3}
@@ -620,7 +620,7 @@ function goReveal(i){
   const clip = r.clip ? { files: [r.clip], he: 'מההקלטה האמיתית: הקריאה ליוון' } : CLIPS[r.vote];
   const name = clip.files[Math.floor(Math.random() * clip.files.length)];
   $('clipText').textContent = clip.he;
-  $('playBtn').onclick = () => { if ($('playBtn').classList.contains('playing')) stopAudio(); else playClip(name, true); };
+  later(() => playClip(name), 350);   /* נשמע מעט אחרי הטבעת החותמת; בהשתקה: שקט */
   $('next').textContent = nextUnsolvedAfter(i) === -1 ? 'לסיכום המשחק' : 'הבאה';
   drawProg();
 }
