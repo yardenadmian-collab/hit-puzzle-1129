@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מי הכי מהיר? · לוח להקרנה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0A0A0A;--card:#141414;--line:#2c2c2c;--paper:#F2F2F0;--lime:#8AB21A;--pink:#FF77BC;--grey:#9A9A98;
+    --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--paper);font-family:'Heebo',system-ui,sans-serif;overflow:hidden}
+  body::before{content:"";position:fixed;inset:0;background-image:var(--grain);opacity:.07;pointer-events:none}
+  body::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(138,178,26,.10),transparent 60%);pointer-events:none}
+  .stage{position:relative;z-index:2;height:100vh;padding:3.2vh 4vw 2.6vh;display:grid;grid-template-rows:auto 1fr auto;gap:2.2vh}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:3vw}
+  .titles h1{margin:0;font-weight:800;font-size:min(9.5vh,7vw);line-height:1}
+  .titles h1 em{font-style:normal;color:var(--lime)}
+  .titles p{margin:1vh 0 0;font-size:min(3vh,2.2vw);color:var(--grey);font-weight:600}
+  .radio{width:min(30vh,22vw);flex:none}
+  .radio svg{width:100%;height:auto;display:block;overflow:visible}
+  .r-body{fill:#121212;stroke:var(--paper);stroke-width:3;stroke-dasharray:9 5;stroke-linecap:round}
+  .r-grille{fill:#0d0d0d;stroke:var(--paper);stroke-width:2.5}
+  .r-gl line{stroke:#555;stroke-width:3;stroke-linecap:round}
+  .r-dial{fill:#0a0a0a;stroke:var(--paper);stroke-width:2.5}
+  .r-scale line{stroke:var(--lime);stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(138,178,26,.9))}
+  .r-needle{stroke:var(--pink);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,119,188,.9));animation:idle 4s ease-in-out infinite}
+  .r-knob{fill:#0a0a0a;stroke:var(--paper);stroke-width:2.5}.r-knob.p{stroke:var(--pink)}
+  .r-tick{stroke:var(--paper);stroke-width:2.5;stroke-linecap:round;fill:none}
+  @keyframes idle{0%,100%{transform:translateX(-10px)}50%{transform:translateX(14px)}}
+
+  main{min-height:0;display:flex;align-items:stretch}
+  .board{width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);grid-auto-flow:column;gap:1.6vh 2.4vw}
+  .row{position:relative;display:flex;align-items:center;gap:1.6vw;border:2px solid var(--line);background:var(--card);padding:0 1.8vw;min-height:0;transition:border-color .4s,background .4s}
+  .row .rk{flex:none;width:min(9vh,6vw);height:min(9vh,6vw);display:flex;align-items:center;justify-content:center;border:3px dashed var(--grey);font-weight:800;font-size:min(5.6vh,3.6vw);color:var(--grey)}
+  .row .nm{flex:1;min-width:0;font-weight:800;font-size:min(6vh,3.8vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .hn{flex:none;font-size:min(2.6vh,1.7vw);color:var(--grey);text-align:center;line-height:1.15}
+  .row .hn b{display:block;font-size:min(3.2vh,2vw);color:var(--paper)}
+  .row .tm{flex:none;font-weight:800;font-size:min(6.4vh,4vw);font-variant-numeric:tabular-nums;direction:ltr}
+  .row.r1{border-color:var(--lime);background:rgba(138,178,26,.10)} .row.r1 .rk{border:3px solid var(--lime);color:#0A0A0A;background:var(--lime)} .row.r1 .tm{color:var(--lime)}
+  .row.r2 .rk{border:3px solid var(--paper);color:var(--paper)}
+  .row.r3 .rk{border:3px solid var(--pink);color:var(--pink)}
+  .row.empty{border-style:dashed;background:transparent;opacity:.5}
+  .row.empty .rk{border-color:#444;color:#444}
+  .row.empty .nm{color:#444;font-weight:600}
+  .row.fresh{animation:fresh 3.2s ease-out}
+  @keyframes fresh{0%{background:rgba(255,119,188,.35);border-color:var(--pink);transform:scale(1.03)}100%{background:var(--card);transform:none}}
+  .row.r1.fresh{animation:fresh1 3.2s ease-out}
+  @keyframes fresh1{0%{background:rgba(138,178,26,.45);transform:scale(1.03)}100%{background:rgba(138,178,26,.10);transform:none}}
+
+  footer{display:flex;align-items:center;justify-content:space-between;gap:3vw}
+  .join{display:flex;align-items:center;gap:1.6vw}
+  .join img{height:min(14vh,10vw);width:auto;display:block;border:3px solid var(--paper)}
+  .join p{margin:0;font-size:min(3vh,2vw);font-weight:600;line-height:1.35}
+  .join p b{display:block;font-size:min(3.6vh,2.4vw);font-weight:800;color:var(--lime)}
+  .status{display:flex;align-items:center;gap:.8vw;font-size:min(2.4vh,1.6vw);color:var(--grey)}
+  .dot{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--lime);animation:pulse 2s infinite}
+  .dot.err{background:var(--pink);animation:none}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .fs{appearance:none;background:none;border:2px solid var(--line);color:var(--grey);border-radius:2vh;padding:.8vh 1.4vw;font:600 min(2.2vh,1.5vw) 'Heebo',sans-serif;cursor:pointer}
+  .msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:min(6vh,4vw);color:var(--grey);z-index:3;pointer-events:none}
+  .msg.on{display:flex}
+  @media (max-aspect-ratio:1/1){.board{grid-template-columns:1fr;grid-template-rows:repeat(10,1fr);grid-auto-flow:row}.stage{padding:2vh 4vw}.radio{display:none}.titles h1{font-size:7vh}}
+  @media (prefers-reduced-motion:reduce){.r-needle,.dot,.row.fresh,.row.r1.fresh{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <div class="titles">
+      <h1>מי הכי <em>מהיר?</em></h1>
+      <p>הלילה שבו יצאו לרקוד · זמן פתרון בלי הסברים וחשיפות</p>
+    </div>
+    <div class="radio" aria-hidden="true">
+      <svg viewBox="0 0 320 236"><defs><clipPath id="gc"><circle cx="92" cy="140" r="50"/></clipPath></defs>
+        <path class="r-tick" d="M70 46 L36 8 M250 46 L284 8"/>
+        <rect class="r-body" x="14" y="46" width="292" height="178" rx="26"/>
+        <circle class="r-grille" cx="92" cy="140" r="50"/>
+        <g class="r-gl" clip-path="url(#gc)"><line x1="56" y1="80" x2="56" y2="200"/><line x1="68" y1="80" x2="68" y2="200"/><line x1="80" y1="80" x2="80" y2="200"/><line x1="92" y1="80" x2="92" y2="200"/><line x1="104" y1="80" x2="104" y2="200"/><line x1="116" y1="80" x2="116" y2="200"/><line x1="128" y1="80" x2="128" y2="200"/></g>
+        <rect class="r-dial" x="168" y="70" width="124" height="72" rx="10"/>
+        <g class="r-scale"><line x1="182" y1="118" x2="182" y2="136"/><line x1="190" y1="124" x2="190" y2="136"/><line x1="198" y1="124" x2="198" y2="136"/><line x1="206" y1="118" x2="206" y2="136"/><line x1="214" y1="124" x2="214" y2="136"/><line x1="222" y1="124" x2="222" y2="136"/><line x1="230" y1="118" x2="230" y2="136"/><line x1="238" y1="124" x2="238" y2="136"/><line x1="246" y1="124" x2="246" y2="136"/><line x1="254" y1="118" x2="254" y2="136"/><line x1="262" y1="124" x2="262" y2="136"/><line x1="270" y1="124" x2="270" y2="136"/><line x1="278" y1="118" x2="278" y2="136"/></g>
+        <line class="r-needle" x1="224" y1="76" x2="224" y2="138"/>
+        <circle class="r-knob p" cx="208" cy="190" r="20"/><circle class="r-knob" cx="262" cy="190" r="20"/>
+        <path class="r-tick" d="M208 178 v10 M262 178 v10"/></svg>
+    </div>
+  </header>
+
+  <main>
+    <div class="board" id="board"></div>
+    <div class="msg" id="msg"></div>
+  </main>
+
+  <footer>
+    <div class="join">
+      <img src="qr-game.png" alt="QR למשחק">
+      <p><b>עוד לא שיחקתם?</b>סרקו והצטרפו לדירוג</p>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="status">טוענים את הלוח…</span><button class="fs" id="fs">מסך מלא (F)</button></div>
+  </footer>
+</div>
+
+<script>
+/* אותה כתובת כמו במשחק (Google Apps Script Web App). */
+const LB_URL = 'https://script.google.com/macros/s/AKfycby1Rv9-ipM4Ry3Y2X-INpBwljq6tihOY-GDpB6kJAIHTkbGaA0bZPYgeMdh8mfFygcE/exec';
+const REFRESH_MS = 6000;
+const $ = id => document.getElementById(id);
+const fmt = s => { const m = Math.floor(s / 60), r = Math.round(s % 60); return m + ':' + String(r).padStart(2, '0'); };
+const key = e => e.nick + '|' + e.sec;
+let seen = null;
+
+function render(list){
+  const board = $('board'); const fresh = new Set();
+  if (seen) list.forEach(e => { if (!seen.has(key(e))) fresh.add(key(e)); });
+  seen = new Set(list.map(key));
+  const rows = [];
+  for (let i = 0; i < 10; i++) {
+    const e = list[i];
+    if (!e) { rows.push('<div class="row empty"><div class="rk">' + (i + 1) + '</div><div class="nm">מחכים לתוצאה</div></div>'); continue; }
+    const cls = 'row' + (i < 3 ? ' r' + (i + 1) : '') + (fresh.has(key(e)) ? ' fresh' : '');
+    const hn = e.hints ? '<div class="hn"><b>' + e.hints + '</b>' + (e.hints === 1 ? 'רמז' : 'רמזים') + '</div>' : '<div class="hn"><b>0</b>רמזים</div>';
+    rows.push('<div class="' + cls + '"><div class="rk">' + (i + 1) + '</div><div class="nm"></div>' + hn + '<div class="tm">' + fmt(e.sec) + '</div></div>');
+  }
+  board.innerHTML = rows.join('');
+  [...board.querySelectorAll('.row:not(.empty) .nm')].forEach((el, i) => { el.textContent = list[i].nick; });
+  $('msg').classList.toggle('on', list.length === 0);
+  $('msg').textContent = list.length === 0 ? 'מחכים לתוצאה הראשונה…' : '';
+}
+async function tick(){
+  try {
+    const r = await fetch(LB_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json();
+    render((j.top || []).slice(0, 10));
+    $('dot').classList.remove('err'); $('status').textContent = 'מתעדכן אוטומטית';
+  } catch (e) {
+    $('dot').classList.add('err'); $('status').textContent = 'אין חיבור ללוח, מנסים שוב…';
+    if (!seen) render([]);
+  }
+}
+tick(); setInterval(tick, REFRESH_MS);
+
+function fs(){ const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen).call(d); else document.exitFullscreen(); }
+$('fs').onclick = fs;
+addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') fs(); });
+document.addEventListener('fullscreenchange', () => { $('fs').style.display = document.fullscreenElement ? 'none' : ''; });
+</script>
+</body>
+</html>
